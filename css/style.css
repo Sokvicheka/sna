@@ -1,0 +1,109 @@
+/* ========== Root & Fonts ========== */
+:root {
+  --primary-teal: #00bfa5;
+  --accent: #00897b;
+  --light-bg: #fdfdfd;
+  --card-bg: #ffffff;
+  --text-dark: #333333;
+  --muted: #666666;
+}
+
+* { box-sizing: border-box; margin:0; padding:0; }
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(180deg, #f0fdfa 0%, #e0f7f4 100%);
+  color: var(--text-dark);
+  min-height: 100vh;
+}
+
+/* ========== Header / Navbar ========== */
+header {
+  background: var(--primary-teal);
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+header a {
+  color: #fff;
+  text-decoration: none;
+  margin-left: 16px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+header a:hover {
+  color: #f0fdfa;
+  text-shadow: 0 0 4px rgba(255,255,255,0.7);
+}
+
+/* ========== Buttons ========== */
+.btn {
+  background: var(--primary-teal);
+  color: #fff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+.btn:hover {
+  background: var(--accent);
+  transform: scale(1.05);
+}
+
+/* ========== Cards ========== */
+.card {
+  background: var(--card-bg);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  margin-bottom: 24px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.5s forwards;
+}
+
+/* ========== Animations ========== */
+@keyframes fadeInUp {
+  to { opacity:1; transform: translateY(0); }
+}
+
+/* ========== Inputs / Forms ========== */
+.input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  margin-top: 6px;
+}
+
+/* ========== Tables ========== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+th, td {
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+}
+th { color: var(--primary-teal); font-weight: 700; }
+
+/* ========== Footer ========== */
+footer {
+  text-align: center;
+  padding: 18px;
+  color: var(--muted);
+  margin-top: 30px;
+}
+
+/* ========== Responsive ========== */
+@media (max-width: 768px){
+  header { flex-direction: column; align-items: flex-start; }
+  header a { margin-left: 0; margin-top: 8px; }
+}

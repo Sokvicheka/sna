@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Library</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-teal: #00bfa5;
+      --accent: #00897b;
+      --light-bg: #fdfdfd;
+      --card-bg: #ffffff;
+      --text-dark: #333333;
+      --muted: #666666;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(180deg, #f0fdfa 0%, #e0f7f4 100%);
+      color: var(--text-dark);
+    }
+    header {
+      position: sticky;
+      top:0;
+      background: var(--primary-teal);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 50;
+    }
+    header .brand { font-weight:700; font-size:1.2rem; }
+    header nav a {
+      color:#fff; text-decoration:none; margin-left:16px; font-weight:600;
+      transition: all 0.2s ease;
+    }
+    header nav a:hover { color:#f0fdfa; text-shadow:0 0 4px rgba(255,255,255,0.7);}
+    main { max-width: 1000px; margin:auto; padding:40px 20px; }
+    .section { display:none; padding:20px 0; }
+    .section.active { display:block; animation: fadeInUp 0.5s ease;}
+    @keyframes fadeInUp {
+      from {opacity:0; transform:translateY(20px);}
+      to {opacity:1; transform:translateY(0);}
+    }
+    .card {
+      background: var(--card-bg);
+      padding:20px;
+      border-radius:12px;
+      box-shadow:0 6px 20px rgba(0,0,0,0.08);
+      margin-bottom:24px;
+    }
+    .btn {
+      background: var(--primary-teal);
+      color:#fff;
+      border:none;
+      padding:10px 16px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+      transition: all 0.2s ease;
+    }
+    .btn:hover { background: var(--accent); transform:scale(1.05);}
+    .input { width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; margin-top:6px;}
+    .label { font-weight:600; margin-top:10px; display:block; color:var(--muted);}
+    table { width:100%; border-collapse:collapse; margin-top:12px;}
+    th,td { padding:10px; border-bottom:1px solid #eee; text-align:left;}
+    th { color:var(--primary-teal); font-weight:700;}
+    .action-btn { padding:6px 8px; border-radius:6px; border:none; background:var(--primary-teal); color:#fff; cursor:pointer;}
+    .action-btn:disabled { opacity:0.5; cursor:not-allowed;}
+    footer { text-align:center; padding:18px; color:var(--muted); margin-top:30px; border-top:1px solid #eee;}
+    @media (max-width:768px){
+      header { flex-direction:column; align-items:flex-start; }
+      header nav a { margin-left:0; margin-top:8px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">My Library</div>
+  <nav>
+    <a href="#" onclick="showSection('home')">Home</a>
+    <a href="#" onclick="showSection('library')">Library</a>
+    <a href="#" onclick="showSection('about')">About</a>
+    <a href="#" onclick="showSection('contact')">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="home" class="section active">
+    <div class="card">
+      <h1>Welcome to My Library</h1>
+      <p>Borrow, return, and manage books easily. Works offline — data is saved in your browser.</p>
+      <button class="btn" onclick="showSection('library'); scrollToLogin()">Open Library</button>
+    </div>
+    <div class="card">
+      <h2>Featured Books</h2>
+      <ul>
+        <li>Harry Potter</li>
+        <li>The Hobbit</li>
+        <li>The Alchemist</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section id="library" class="section">
+    <div class="card" id="login-card">
+      <h2>Login</h2>
+      <label class="label">Role</label>
+      <select id="role" class="input">
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+      </select>
+
+      <label class="label">Username</label>
+      <input id="username" class="input" placeholder="Enter name"/>
+
+      <div id="password-row" style="display:none;">
+        <label class="label">Admin Password</label>
+        <input id="password" class="input" type="password" placeholder="1234"/>
+      </div>
+
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="login()">Login</button>
+      </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="admin-dashboard" class="card" style="display:none;">
+      <h2>Admin Panel</h2>
+      <p>Signed in as <span id="admin-name"></span></p>
+      <button class="btn" onclick="toggleAddBook()">Add Book</button>
+      <button class="btn" onclick="renderAdminBooks()">View All Books</button>
+
+      <div id="add-book-section" style="display:none; margin-top:12px;">
+        <label class="label">Title</label>
+        <input id="new-title" class="input">
+        <label class="label">Author</label>
+        <input id="new-author" class="input">
+        <button class="btn" onclick="addBook()">Add Book</button>
+      </div>
+
+      <div id="admin-books" style="margin-top:12px;"></div>
+      <button class="btn" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- USER DASHBOARD -->
+    <div id="user-dashboard" class="card" style="display:none;">
+      <h2>User Panel</h2>
+      <p>Signed in as <span id="user-name"></span></p>
+      <button class="btn" onclick="showBooks()">View Books</button>
+      <button class="btn" onclick="showBorrowed()">Borrowed Books</button>
+      <div id="user-books" style="margin-top:12px;"></div>
+      <div id="user-borrowed" style="margin-top:12px;"></div>
+      <button class="btn" onclick="logout()">Logout</button>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="section">
+    <div class="card">
+      <h2>About</h2>
+      <p>This is a demo Library Management System built with HTML, CSS and JavaScript. It uses localStorage to persist data on your browser.</p>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="section">
+    <div class="card">
+      <h2>Contact Us</h2>
+      <label class="label">Name</label>
+      <input id="contact-name" class="input" required>
+      <label class="label">Email</label>
+      <input id="contact-email" class="input" type="email" required>
+      <label class="label">Message</label>
+      <textarea id="contact-msg" class="input" rows="4" required></textarea>
+      <div style="margin-top:8px">
+        <button class="btn" onclick="submitContact(event)">Send</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © <span id="year"></span> My Library — Built with ❤️
+</footer>
+
+<script>
+let books = [];
+let borrowed = [];
+let currentUser = "";
+let currentRole = "";
+
+// ---------- Helpers ----------
+function saveBooks() { localStorage.setItem("books", JSON.stringify(books)); }
+function loadBooks() { books = JSON.parse(localStorage.getItem("books")) || defaultBooks(); }
+function defaultBooks(){
+  return [
+    {id:1, title:"Harry Potter", author:"J.K. Rowling", available:true},
+    {id:2, title:"The Hobbit", author:"J.R.R. Tolkien", available:true},
+    {id:3, title:"The Alchemist", author:"Paulo Coelho", available:false}
+  ];
+}
+function saveBorrowedForUser() { if(currentUser) localStorage.setItem(`borrowed_${currentUser}`, JSON.stringify(borrowed)); }
+function loadBorrowedForUser() { borrowed = JSON.parse(localStorage.getItem(`borrowed_${currentUser}`)) || []; }
+
+// ---------- Init ----------
+loadBooks();
+document.getElementById("year").innerText = new Date().getFullYear();
+
+// ---------- Nav/Sections ----------
+function showSection(id){
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function scrollToLogin(){ setTimeout(()=>{ const el = document.getElementById("login-card"); if(el) el.scrollIntoView({behavior:'smooth',block:'center'})},100) }
+
+// Show admin password row when role changes
+document.getElementById("role").addEventListener("change", e=>{
+  document.getElementById("password-row").style.display = e.target.value==="admin"?"block":"none";
+});
+
+// ---------- Login / Logout ----------
+function login(){
+  const name = document.getElementById("username").value.trim();
+  const role = document.getElementById("role").value;
+  if(!name) return alert("Enter username");
+  if(role==="admin"){
+    const pw = document.getElementById("password").value;
+    if(pw!=="1234") return alert("Wrong password (demo:1234)");
+  }
+
+  currentUser = name;
+  currentRole = role;
+  if(currentRole==="user") loadBorrowedForUser();
+
+  document.getElementById("login-card").style.display="none";
+
+  if(role==="admin"){
+    document.getElementById("admin-name").innerText = currentUser;
+    document.getElementById("admin-dashboard").style.display="block";
+    document.getElementById("user-dashboard").style.display="none";
+    renderAdminBooks();
+  } else {
+    document.getElementById("user-name").innerText = currentUser;
+    document.getElementById("user-dashboard").style.display="block";
+    document.getElementById("admin-dashboard").style.display="none";
+    renderUserBooksPlaceholder();
+  }
+}
+
+function logout(){
+  if(currentRole==="user") saveBorrowedForUser();
+  saveBooks();
+  currentUser=""; currentRole=""; borrowed=[];
+  document.getElementById("login-card").style.display="block";
+  document.getElementById("admin-dashboard").style.display="none";
+  document.getElementById("user-dashboard").style.display="none";
+}
+
+// ---------- Admin ----------
+function toggleAddBook(){ 
+  const el=document.getElementById("add-book-section");
+  el.style.display = el.style.display==="block"?"none":"block";
+}
+function addBook(){
+  const t=document.getElementById("new-title").value.trim();
+  const a=document.getElementById("new-author").value.trim();
+  if(!t||!a)return alert("Enter title and author");
+  const newId = books.length?books[books.length-1].id+1:1;
+  books.push({id:newId,title:t,author:a,available:true});
+  saveBooks();
+  document.getElementById("new-title").value="";
+  document.getElementById("new-author").value="";
+  renderAdminBooks();
+  alert(`Book "${t}" added.`);
+}
+function removeBook(id){
+  if(!confirm("Remove permanently?")) return;
+  books = books.filter(b=>b.id!==id);
+  Object.keys(localStorage).forEach(k=>{
+    if(k.startsWith("borrowed_")){
+      let arr = JSON.parse(localStorage.getItem(k))||[];
+      arr = arr.filter(x=>x.id!==id);
+      localStorage.setItem(k,JSON.stringify(arr));
+    }
+  });
+  saveBooks(); renderAdminBooks();
+}
+function renderAdminBooks(){
+  const el=document.getElementById("admin-books");
+  if(!books.length){el.innerHTML="<p>No books.</p>"; return;}
+  let html=`<table><thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
+  books.forEach(b=>{
+    html+=`<tr>
+      <td>${b.id}</td>
+      <td>${b.title}</td>
+      <td>${b.author}</td>
+      <td>${b.available?"Available":"Not available"}</td>
+      <td><button class="action-btn" onclick="removeBook(${b.id})">Remove</button></td>
+    </tr>`;
+  });
+  html+="</tbody></table>"; el.innerHTML=html;
+}
+
+// ---------- User ----------
+function renderUserBooksPlaceholder(){
+  document.getElementById("user-books").innerHTML="<p>Click 'View Books' to browse titles.</p>";
+  document.getElementById("user-borrowed").innerHTML="";
+}
+function showBooks(){
+  const el=document.getElementById("user-books");
+  if(!books.length){el.innerHTML="<p>No books found.</p>"; return;}
+  let html=`<h4>All Books</h4><table><thead><tr><th>Title</th><th>Author</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
+  books.forEach(b=>{
+    html+=`<tr>
+      <td>${b.title}</td>
+      <td>${b.author}</td>
+      <td>${b.available?"✅":"❌"}</td>
+      <td><button class="action-btn" ${b.available?"":"disabled"} onclick="borrowBook(${b.id})">Borrow</button></td>
+    </tr>`;
+  });
+  html+="</tbody></table>"; el.innerHTML=html;
+  document.getElementById("user-borrowed").innerHTML="";
+}
+function borrowBook(id){
+  const bi = books.findIndex(b=>b.id===id);
+  if(bi===-1) return alert("Book not found");
+  if(!books[bi].available) return alert("Not available");
+  books[bi].available=false;
+  borrowed.push({...books[bi]});
+  saveBooks(); saveBorrowedForUser();
+  showBooks(); alert(`Borrowed "${books[bi].title}"`);
+}
+function showBorrowed(){
+  const el=document.getElementById("user-borrowed");
+  if(!borrowed.length){el.innerHTML="<p>No borrowed books.</p>"; return;}
+  let html=`<h4>Your Borrowed Books</h4><table><thead><tr><th>Title</th><th>Author</th><th>Action</th></tr></thead><tbody>`;
+  borrowed.forEach(b=>{
+    html+=`<tr>
+      <td>${b.title}</td>
+      <td>${b.author}</td>
+      <td><button class="action-btn" onclick="returnBook(${b.id})">Return</button></td>
+    </tr>`;
+  });
+  html+="</tbody></table>"; el.innerHTML=html;
+  document.getElementById("user-books").innerHTML="";
+}
+function returnBook(id){
+  borrowed=borrowed.filter(b=>b.id!==id);
+  const bi=books.findIndex(b=>b.id===id);
+  if(bi!==-1) books[bi].available=true;
+  saveBooks(); saveBorrowedForUser(); showBorrowed(); alert("Book returned");
+}
+
+// ---------- Contact ----------
+function submitContact(e){
+  e.preventDefault();
+  const n=document.getElementById("contact-name").value.trim();
+  const em=document.getElementById("contact-email").value.trim();
+  const m=document.getElementById("contact-msg").value.trim();
+  if(!n||!em||!m) return alert("Fill all fields");
+  alert("Thanks! Your message has been received.");
+  document.getElementById("contact-name").value="";
+  document.getElementById("contact-email").value="";
+  document.getElementById("contact-msg").value="";
+}
+</script>
+
+</body>
+</html>
